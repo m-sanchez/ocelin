@@ -21,13 +21,15 @@ const SCRIPTS = {
 };
 
 const [command, ...rest] = process.argv.slice(2);
-const script = SCRIPTS[command ?? ""];
+const help = command === undefined || ["--help", "-h", "help"].includes(command);
+const script = Object.hasOwn(SCRIPTS, command ?? "") ? SCRIPTS[command] : undefined;
 if (!script) {
+  if (!help) console.error(`Unknown command ${JSON.stringify(command)}`);
   console.log("Ocelin: a local dashboard for Codex and Claude Code.");
   console.log("\nUsage: ocelin <command> [options] (clawdeck also works)\n");
   console.log("Commands:");
   console.log("  run        Start the panel (opens the dashboard)");
-  console.log("  full       Start the panel and keep it in the foreground");
+  console.log("  full       Run worktree setup/services if found, then open the dashboard");
   console.log("  status     Show the panel's process/port state");
   console.log("  stop       Stop the panel for this checkout");
   console.log("  init       Install hooks + commands into a project");
@@ -36,7 +38,7 @@ if (!script) {
   );
   console.log("  self-test  Verify this install can boot");
   console.log("\nCommon options: --checkout <dir> (which project to observe)");
-  process.exit(command ? 1 : 0);
+  process.exit(help ? 0 : 1);
 }
 
 const result = spawnSync(
